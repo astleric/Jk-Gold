@@ -1,0 +1,18 @@
+{
+  "name": "J&K Gold Live - IBJA Rates",
+  "short_name": "J&K Gold",
+  "description": "Daily 24K and 22K gold rates, recent jumps, and trend tracker for Jammu & Kashmir based on IBJA rates.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
