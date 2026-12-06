@@ -3,405 +3,582 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f17" />
-  <title>J&K Gold Live — IBJA 24K & 22K Tracker</title>
-  <link rel="manifest" href="/manifest.json" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <meta name="theme-color" content="#09090b" />
+  <title>J&K Gold Rate • IBJA Bullion</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-border: #222d40;
-      --gold: #f5c451;
-      --gold-soft: rgba(245, 196, 81, 0.14);
-      --text: #f3f6fc;
-      --muted: #93a1b8;
-      --up: #22c55e;
-      --up-bg: rgba(34, 197, 94, 0.14);
-      --down: #ef4444;
-      --down-bg: rgba(239, 68, 68, 0.14);
-      --flat: #eab308;
-      --flat-bg: rgba(234, 179, 8, 0.14);
+      --bg: #09090b;
+      --surface: #121215;
+      --surface-elevated: #18181c;
+      --border: rgba(212, 175, 55, 0.16);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --gold-glow: rgba(212, 175, 55, 0.12);
+      --platinum: #cbd5e1;
+      --text: #fafaf9;
+      --muted: #a1a1aa;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.12);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.12);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 540px; margin: 0 auto; padding-bottom: 40px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .brand h1 { font-size: 1.25rem; color: var(--gold); letter-spacing: 0.3px; }
-    .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .refresh-btn { background: var(--card); border: 1px solid var(--card-border); color: var(--gold); padding: 8px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-    .refresh-btn:active { transform: scale(0.97); }
-    .banner { background: var(--gold-soft); border: 1px solid rgba(245,196,81,0.3); color: var(--gold); padding: 8px 12px; border-radius: 10px; font-size: 0.78rem; margin-bottom: 12px; display: none; }
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .seg { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 3px; display: flex; }
-    .seg button { flex: 1; background: transparent; border: none; color: var(--muted); padding: 7px 4px; font-size: 0.78rem; font-weight: 600; border-radius: 7px; cursor: pointer; }
-    .seg button.active { background: var(--gold); color: #0b0f17; }
-    .margin-bar { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); }
-    .margin-bar input { width: 82px; background: #0b0f17; border: 1px solid var(--card-border); color: var(--text); padding: 5px 8px; border-radius: 6px; text-align: right; font-weight: 600; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; }
-    .karat { font-size: 0.78rem; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; }
-    .price { font-size: 1.38rem; font-weight: 800; margin: 6px 0; color: #fff; }
-    .jump-pill { display: inline-block; padding: 4px 8px; border-radius: 7px; font-size: 0.75rem; font-weight: 700; }
-    .up { background: var(--up-bg); color: var(--up); }
-    .down { background: var(--down-bg); color: var(--down); }
-    .flat { background: var(--flat-bg); color: var(--flat); }
-    .trend-row { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--card-border); font-size: 0.75rem; display: flex; justify-content: space-between; align-items: center; }
-    .section-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
-    .highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .mini-box { background: #0e1420; border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; }
-    .mini-box span { display: block; font-size: 0.72rem; color: var(--muted); }
-    .mini-box strong { display: block; font-size: 0.92rem; margin-top: 3px; }
-    .chart-wrap { position: relative; height: 200px; width: 100%; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th { text-align: left; color: var(--muted); font-weight: 600; padding-bottom: 8px; border-bottom: 1px solid var(--card-border); }
-    td { padding: 8px 0; border-bottom: 1px solid rgba(34,45,64,0.5); }
-    td:last-child, th:last-child { text-align: right; }
-    footer { margin-top: 18px; text-align: center; font-size: 0.75rem; color: var(--muted); }
-    .icon-btn { margin-top: 10px; background: transparent; border: 1px dashed var(--card-border); color: var(--muted); padding: 7px 12px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% -8%, rgba(212, 175, 55, 0.14), transparent 55%);
+      color: var(--text);
+      padding: 18px 16px 36px;
+      max-width: 520px;
+      margin: 0 auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .status-pill {
+      background: var(--gold-glow);
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* Clean Segmented Controls */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .segmented {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      padding: 3px;
+      border-radius: 12px;
+    }
+    .segmented button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .segmented button.active {
+      background: linear-gradient(135deg, #e2c044, #b89225);
+      color: #09090b;
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.25);
+    }
+
+    /* Top 24K & 22K Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .rate-card {
+      background: linear-gradient(180deg, var(--surface-elevated), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .karat-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--gold-light);
+    }
+    .purity-tag {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .price-val {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.3px;
+      margin: 4px 0 2px;
+    }
+    .unit-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .jump-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .up { background: var(--green-bg); color: var(--green); }
+    .down { background: var(--red-bg); color: var(--red); }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+    }
+    .card-footer span:first-child { color: var(--muted); }
+    .trend-label { font-weight: 600; color: var(--gold-light); }
+
+    /* Trend Movement Section */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .panel-header h2 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      letter-spacing: 0.2px;
+    }
+    .trend-badge {
+      background: var(--gold-glow);
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .metric-box .lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .metric-box .val {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    svg.chart {
+      width: 100%;
+      height: 165px;
+      overflow: visible;
+    }
+
+    /* History Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.72rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    td {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+    .right { text-align: right; }
+
+    /* Clean Footer */
+    footer {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 18px;
+      letter-spacing: 0.2px;
+    }
   </style>
 </head>
 <body>
+
   <header>
     <div class="brand">
-      <h1>J&K Gold Live</h1>
-      <p id="subDate">Loading IBJA rates...</p>
+      <h1>J&K Gold Bullion</h1>
+      <p id="updatedText">Jammu & Kashmir • IBJA Official</p>
     </div>
-    <button class="refresh-btn" onclick="loadRates(true)">↻ Refresh</button>
+    <div class="status-pill" id="sessionPill">IBJA LIVE</div>
   </header>
 
-  <div id="statusBanner" class="banner"></div>
-
   <div class="controls">
-    <div class="seg" id="marketToggle">
-      <button class="active" data-mode="jk" onclick="setMode('jk')">J&K Retail</button>
-      <button data-mode="ibja" onclick="setMode('ibja')">IBJA Base</button>
+    <div class="segmented" id="taxToggle">
+      <button class="active" data-tax="base">IBJA Base</button>
+      <button data-tax="gst">J&K +3% GST</button>
     </div>
-    <div class="seg" id="weightToggle">
-      <button class="active" data-unit="10" onclick="setUnit(10)">10 Grams</button>
-      <button data-unit="1" onclick="setUnit(1)">1 Gram</button>
-    </div>
-  </div>
-
-  <div class="margin-bar" id="marginBar">
-    <span>Srinagar / Jammu Margin (₹/10g + 3% GST)</span>
-    <input type="number" id="jkMargin" value="1200" step="100" onchange="updateMargin()" />
-  </div>
-
-  <div class="grid-2">
-    <div class="card">
-      <div class="karat"><span>24K GOLD (999)</span><span id="session24">IBJA</span></div>
-      <div class="price" id="price24">₹--</div>
-      <div id="jump24" class="jump-pill flat">--</div>
-      <div class="trend-row">
-        <span style="color:var(--muted)">7D Trend</span>
-        <strong id="trend24">--</strong>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="karat"><span>22K GOLD (916)</span><span id="session22">IBJA</span></div>
-      <div class="price" id="price22">₹--</div>
-      <div id="jump22" class="jump-pill flat">--</div>
-      <div class="trend-row">
-        <span style="color:var(--muted)">7D Trend</span>
-        <strong id="trend22">--</strong>
-      </div>
+    <div class="segmented" id="unitToggle">
+      <button class="active" data-unit="10">10g</button>
+      <button data-unit="1">1g</button>
+      <button data-unit="11.664">1 Tola</button>
     </div>
   </div>
 
-  <div class="card" style="margin-bottom: 12px;">
-    <div class="section-title">
-      <span>24K & 22K Trend Movement</span>
-      <span id="overallTrendBadge" class="jump-pill flat">Analyzing</span>
-    </div>
-    <div class="highlights">
-      <div class="mini-box">
-        <span>7-Day Net Change (24K)</span>
-        <strong id="net7d24">--</strong>
+  <div class="cards-grid">
+    <div class="rate-card">
+      <div class="card-top">
+        <span class="karat-tag">24K GOLD</span>
+        <span class="purity-tag">999</span>
       </div>
-      <div class="mini-box">
-        <span>Biggest Single Jump (7D)</span>
-        <strong id="maxJump7d">--</strong>
+      <div class="price-val" id="price24">₹--</div>
+      <div class="unit-sub" id="unitLbl24">per 10 grams</div>
+      <div class="jump-pill down" id="jump24">--</div>
+      <div class="card-footer">
+        <span>7D Trend</span>
+        <span class="trend-label" id="trend24Lbl">--</span>
       </div>
     </div>
-    <div class="chart-wrap">
-      <canvas id="goldChart"></canvas>
+
+    <div class="rate-card">
+      <div class="card-top">
+        <span class="karat-tag">22K GOLD</span>
+        <span class="purity-tag">916</span>
+      </div>
+      <div class="price-val" id="price22">₹--</div>
+      <div class="unit-sub" id="unitLbl22">per 10 grams</div>
+      <div class="jump-pill down" id="jump22">--</div>
+      <div class="card-footer">
+        <span>7D Trend</span>
+        <span class="trend-label" id="trend22Lbl">--</span>
+      </div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="section-title"><span>Recent Daily Jumps</span><span style="font-size:0.74rem;color:var(--muted)">Per 10g</span></div>
+  <div class="panel">
+    <div class="panel-header">
+      <h2>24K & 22K Trend Movement</h2>
+      <span class="trend-badge" id="overallTrendBadge">Sideways →</span>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-box">
+        <div class="lbl">7-Day Net Change (24K)</div>
+        <div class="val" id="netChange7d">--</div>
+      </div>
+      <div class="metric-box">
+        <div class="lbl">Biggest Single Jump (7D)</div>
+        <div class="val" id="biggestJump7d">--</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <span class="swatch" style="background:#d4af37;"></span>
+        <span>24K Gold</span>
+      </div>
+      <div class="legend-item">
+        <span class="swatch" style="background:#cbd5e1;"></span>
+        <span>22K Gold</span>
+      </div>
+    </div>
+
+    <svg class="chart" id="dualChart" viewBox="0 0 340 165"></svg>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Recent Daily Jumps</h2>
+      <span style="font-size:0.74rem;color:var(--muted)" id="tableUnitLbl">Per 10g</span>
+    </div>
     <table>
       <thead>
         <tr>
           <th>Date</th>
-          <th>24K Rate</th>
-          <th>22K Rate</th>
-          <th>24K Jump</th>
+          <th class="right">24K Rate</th>
+          <th class="right">22K Rate</th>
+          <th class="right">24K Jump</th>
         </tr>
       </thead>
-      <tbody id="historyBody"></tbody>
+      <tbody id="jumpsBody"></tbody>
     </table>
   </div>
 
-  <footer>
-    <p id="sourceNote">Benchmark: India Bullion & Jewellers Association (IBJA)</p>
-    <button class="icon-btn" onclick="downloadAppIcon()">⬇ Download icon-512.png (For Android APK)</button>
-  </footer>
+  <footer>IBJA Official (ibjarates.com)</footer>
 
   <script>
-    let rawData = null;
-    let mode = localStorage.getItem('jk_mode') || 'jk';
-    let unit = Number(localStorage.getItem('jk_unit') || '10');
-    let jkMargin = Number(localStorage.getItem('jk_margin') || '1200');
-    let chartInstance = null;
+    let records = [];
+    let taxMode = 'base';
+    let unitGrams = 10;
 
-    document.getElementById('jkMargin').value = jkMargin;
-    syncToggleUI();
+    const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 
-    function syncToggleUI() {
-      document.querySelectorAll('#marketToggle button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-      document.querySelectorAll('#weightToggle button').forEach(b => b.classList.toggle('active', Number(b.dataset.unit) === unit));
-      document.getElementById('marginBar').style.display = mode === 'jk' ? 'flex' : 'none';
+    function scale(val10g) {
+      const withTax = taxMode === 'gst' ? val10g * 1.03 : val10g;
+      return (withTax / 10) * unitGrams;
     }
 
-    function setMode(m) {
-      mode = m;
-      localStorage.setItem('jk_mode', m);
-      syncToggleUI();
-      render();
+    function getTrendLabel(diff, base) {
+      const pct = (diff / base) * 100;
+      if (pct > 0.4) return 'Increasing ↗';
+      if (pct < -0.4) return 'Decreasing ↘';
+      return 'Sideways →';
     }
 
-    function setUnit(u) {
-      unit = u;
-      localStorage.setItem('jk_unit', u);
-      syncToggleUI();
-      render();
-    }
-
-    function updateMargin() {
-      jkMargin = Number(document.getElementById('jkMargin').value) || 0;
-      localStorage.setItem('jk_margin', jkMargin);
-      render();
-    }
-
-    function calcPrice(base10g) {
-      let val = base10g;
-      if (mode === 'jk') {
-        val = Math.round(base10g * 1.03 + jkMargin);
-      }
-      return unit === 1 ? Math.round(val / 10) : Math.round(val);
-    }
-
-    function fmtINR(n) {
-      return '₹' + Math.round(n).toLocaleString('en-IN');
-    }
-
-    function formatJump(diff, prev) {
-      if (!prev) return { text: 'No prior day', cls: 'flat' };
-      const pct = ((diff / prev) * 100).toFixed(2);
-      if (diff > 0) return { text: `▲ +${fmtINR(diff)} (+${pct}%)`, cls: 'up' };
-      if (diff < 0) return { text: `▼ -${fmtINR(Math.abs(diff))} (${pct}%)`, cls: 'down' };
-      return { text: '▬ ₹0 (0.00%)', cls: 'flat' };
-    }
-
-    function analyzeTrend(series) {
-      if (series.length < 2) return { label: 'Stable', cls: 'flat', net: 0 };
-      const latest = series[series.length - 1];
-      const first = series[0];
-      const avg = series.reduce((a, b) => a + b, 0) / series.length;
-      const pctFromAvg = ((latest - avg) / avg) * 100;
-      const net = latest - first;
-      if (pctFromAvg >= 0.25) return { label: 'Increasing ↑', cls: 'up', net };
-      if (pctFromAvg <= -0.25) return { label: 'Decreasing ↓', cls: 'down', net };
-      return { label: 'Sideways →', cls: 'flat', net };
-    }
-
-    async function loadRates(force) {
-      try {
-        const url = force ? '/api/rates?t=' + Date.now() : '/api/rates';
-        const res = await fetch(url);
-        rawData = await res.json();
-        render();
-      } catch (e) {
-        document.getElementById('subDate').textContent = 'Offline — check internet connection';
-      }
+    function normalizeData(raw) {
+      const arr = Array.isArray(raw) ? raw : (raw.history || raw.rates || raw.data || []);
+      return arr.map(item => ({
+        date: item.date || item.Date || '',
+        session: item.session || '',
+        k24: Number(item.gold999 ?? item.k24 ?? item.rate24 ?? item['24k'] ?? 0),
+        k22: Number(item.gold916 ?? item.k22 ?? item.rate22 ?? item['22k'] ?? 0)
+      })).filter(r => r.k24 > 0 && r.k22 > 0);
     }
 
     function render() {
-      if (!rawData) return;
-      const hist = rawData.history || [];
-      const today = hist[hist.length - 1] || { k24: rawData.gold24k.latest, k22: rawData.gold22k.latest };
-      const prev = hist[hist.length - 2] || today;
+      if (records.length < 2) return;
+      const windowData = records.slice(-8);
+      const latest = windowData[windowData.length - 1];
+      const prev = windowData[windowData.length - 2];
+      const first = windowData[0];
 
-      const p24 = calcPrice(today.k24);
-      const p22 = calcPrice(today.k22);
-      const prev24 = calcPrice(prev.k24);
-      const prev22 = calcPrice(prev.k22);
+      const p24 = scale(latest.k24);
+      const p22 = scale(latest.k22);
+      const d24 = p24 - scale(prev.k24);
+      const d22 = p22 - scale(prev.k22);
+      const pct24 = ((d24 / scale(prev.k24)) * 100).toFixed(2);
+      const pct22 = ((d22 / scale(prev.k22)) * 100).toFixed(2);
 
-      document.getElementById('subDate').textContent = `${rawData.date} • ${rawData.session}`;
-      document.getElementById('session24').textContent = mode === 'jk' ? 'J&K + GST' : 'IBJA';
-      document.getElementById('session22').textContent = mode === 'jk' ? 'J&K + GST' : 'IBJA';
-      document.getElementById('price24').textContent = fmtINR(p24);
-      document.getElementById('price22').textContent = fmtINR(p22);
+      const unitText = unitGrams === 10 ? 'per 10 grams' : unitGrams === 1 ? 'per 1 gram' : 'per 1 tola';
+      document.getElementById('price24').textContent = fmt(p24);
+      document.getElementById('price22').textContent = fmt(p22);
+      document.getElementById('unitLbl24').textContent = unitText;
+      document.getElementById('unitLbl22').textContent = unitText;
+      document.getElementById('tableUnitLbl').textContent = unitGrams === 10 ? 'Per 10g' : unitGrams === 1 ? 'Per 1g' : 'Per Tola';
 
-      const j24 = formatJump(p24 - prev24, prev24);
-      const j24El = document.getElementById('jump24');
-      j24El.textContent = j24.text;
-      j24El.className = 'jump-pill ' + j24.cls;
+      const j24 = document.getElementById('jump24');
+      j24.className = 'jump-pill ' + (d24 >= 0 ? 'up' : 'down');
+      j24.textContent = `${d24 >= 0 ? '▲ +' : '▼ -'}${fmt(Math.abs(d24))} (${d24 >= 0 ? '+' : ''}${pct24}%)`;
 
-      const j22 = formatJump(p22 - prev22, prev22);
-      const j22El = document.getElementById('jump22');
-      j22El.textContent = j22.text;
-      j22El.className = 'jump-pill ' + j22.cls;
+      const j22 = document.getElementById('jump22');
+      j22.className = 'jump-pill ' + (d22 >= 0 ? 'up' : 'down');
+      j22.textContent = `${d22 >= 0 ? '▲ +' : '▼ -'}${fmt(Math.abs(d22))} (${d22 >= 0 ? '+' : ''}${pct22}%)`;
 
-      const recent7 = hist.slice(-7);
-      const t24 = analyzeTrend(recent7.map(d => calcPrice(d.k24)));
-      const t22 = analyzeTrend(recent7.map(d => calcPrice(d.k22)));
+      const net24 = p24 - scale(first.k24);
+      const net22 = p22 - scale(first.k22);
+      const trend24 = getTrendLabel(net24, scale(first.k24));
+      const trend22 = getTrendLabel(net22, scale(first.k22));
 
-      const tr24El = document.getElementById('trend24');
-      tr24El.textContent = t24.label;
-      tr24El.style.color = t24.cls === 'up' ? 'var(--up)' : t24.cls === 'down' ? 'var(--down)' : 'var(--flat)';
+      document.getElementById('trend24Lbl').textContent = trend24;
+      document.getElementById('trend22Lbl').textContent = trend22;
+      document.getElementById('overallTrendBadge').textContent = trend24;
 
-      const tr22El = document.getElementById('trend22');
-      tr22El.textContent = t22.label;
-      tr22El.style.color = t22.cls === 'up' ? 'var(--up)' : t22.cls === 'down' ? 'var(--down)' : 'var(--flat)';
+      const netEl = document.getElementById('netChange7d');
+      netEl.textContent = `${net24 >= 0 ? '+' : '-'}${fmt(Math.abs(net24))}`;
+      netEl.style.color = net24 >= 0 ? 'var(--green)' : 'var(--red)';
 
-      const ovEl = document.getElementById('overallTrendBadge');
-      ovEl.textContent = t24.label;
-      ovEl.className = 'jump-pill ' + t24.cls;
-
-      const netSign = t24.net >= 0 ? '+' : '-';
-      document.getElementById('net7d24').textContent = `${netSign}${fmtINR(Math.abs(t24.net))}`;
-      document.getElementById('net7d24').style.color = t24.net >= 0 ? 'var(--up)' : 'var(--down)';
-
-      // Biggest single-day jump in last 7 days
+      // Biggest single jump in window
       let maxJump = 0;
       let maxJumpDate = '';
-      for (let i = 1; i < recent7.length; i++) {
-        const diff = calcPrice(recent7[i].k24) - calcPrice(recent7[i - 1].k24);
-        if (Math.abs(diff) > Math.abs(maxJump)) {
+      for (let i = 1; i < windowData.length; i++) {
+        const diff = scale(windowData[i].k24) - scale(windowData[i - 1].k24);
+        if (Math.abs(diff) >= Math.abs(maxJump)) {
           maxJump = diff;
-          maxJumpDate = recent7[i].date;
+          maxJumpDate = windowData[i].date;
         }
       }
-      const mjSign = maxJump >= 0 ? '+' : '-';
-      document.getElementById('maxJump7d').textContent = maxJumpDate
-        ? `${mjSign}${fmtINR(Math.abs(maxJump))} (${maxJumpDate})`
-        : '--';
+      const bigEl = document.getElementById('biggestJump7d');
+      bigEl.textContent = `${maxJump >= 0 ? '+' : '-'}${fmt(Math.abs(maxJump))} (${maxJumpDate})`;
+      bigEl.style.color = maxJump >= 0 ? 'var(--green)' : 'var(--red)';
 
-      // Banner for weekends or fallback
-      const banner = document.getElementById('statusBanner');
-      if (rawData.isFallback) {
-        banner.style.display = 'block';
-        banner.textContent = 'Showing cached IBJA reference rates. Tap Refresh during market hours (Mon–Fri) for live updates.';
-      } else if (rawData.marketClosed) {
-        banner.style.display = 'block';
-        banner.textContent = 'IBJA bullion market is closed today (weekend). Showing last official closing rate.';
-      } else {
-        banner.style.display = 'none';
-      }
-
-      document.getElementById('sourceNote').textContent = rawData.source;
-
-      // Render History Table (newest first)
-      const tbody = document.getElementById('historyBody');
+      // Table (newest first)
+      const tbody = document.getElementById('jumpsBody');
       tbody.innerHTML = '';
-      for (let i = hist.length - 1; i >= 0; i--) {
-        const row = hist[i];
-        const prevRow = hist[i - 1];
-        const r24 = mode === 'jk' ? Math.round(row.k24 * 1.03 + jkMargin) : row.k24;
-        const r22 = mode === 'jk' ? Math.round(row.k22 * 1.03 + jkMargin) : row.k22;
-        const pR24 = prevRow ? (mode === 'jk' ? Math.round(prevRow.k24 * 1.03 + jkMargin) : prevRow.k24) : r24;
-        const diff = r24 - pR24;
-        const color = diff > 0 ? 'var(--up)' : diff < 0 ? 'var(--down)' : 'var(--muted)';
-        const jumpText = !prevRow ? '—' : diff > 0 ? `+₹${diff.toLocaleString('en-IN')}` : diff < 0 ? `-₹${Math.abs(diff).toLocaleString('en-IN')}` : '₹0';
-
+      for (let i = windowData.length - 1; i >= 0; i--) {
+        const row = windowData[i];
+        const r24 = scale(row.k24);
+        const r22 = scale(row.k22);
+        let jumpCell = '<span style="color:var(--muted)">—</span>';
+        if (i > 0) {
+          const diff = r24 - scale(windowData[i - 1].k24);
+          const col = diff >= 0 ? 'var(--green)' : 'var(--red)';
+          jumpCell = `<span style="color:${col};font-weight:700">${diff >= 0 ? '+' : '-'}${fmt(Math.abs(diff))}</span>`;
+        }
         tbody.innerHTML += `
           <tr>
-            <td>${row.date}</td>
-            <td><strong>${fmtINR(r24)}</strong></td>
-            <td>${fmtINR(r22)}</td>
-            <td style="color:${color};font-weight:700;">${jumpText}</td>
+            <td><strong>${row.date}</strong></td>
+            <td class="right">${fmt(r24)}</td>
+            <td class="right">${fmt(r22)}</td>
+            <td class="right">${jumpCell}</td>
           </tr>
         `;
       }
 
-      // Render Chart
-      const labels = hist.map(d => d.date);
-      const data24 = hist.map(d => calcPrice(d.k24));
-      const data22 = hist.map(d => calcPrice(d.k22));
+      renderChart(windowData);
+    }
 
-      if (chartInstance) chartInstance.destroy();
-      const ctx = document.getElementById('goldChart').getContext('2d');
-      chartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: '24K Gold',
-              data: data24,
-              borderColor: '#f5c451',
-              backgroundColor: 'rgba(245, 196, 81, 0.12)',
-              tension: 0.3,
-              fill: true,
-              pointRadius: 3
-            },
-            {
-              label: '22K Gold',
-              data: data22,
-              borderColor: '#38bdf8',
-              backgroundColor: 'transparent',
-              tension: 0.3,
-              pointRadius: 3
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: '#93a1b8', boxWidth: 12, font: { size: 11 } } }
-          },
-          scales: {
-            x: { ticks: { color: '#93a1b8', font: { size: 10 } }, grid: { display: false } },
-            y: { ticks: { color: '#93a1b8', font: { size: 10 } }, grid: { color: 'rgba(34,45,64,0.6)' } }
-          }
-        }
+    function renderChart(data) {
+      const svg = document.getElementById('dualChart');
+      const vals24 = data.map(d => scale(d.k24));
+      const vals22 = data.map(d => scale(d.k22));
+      const all = [...vals24, ...vals22];
+      const min = Math.min(...all) * 0.992;
+      const max = Math.max(...all) * 1.008;
+      const range = max - min || 1;
+
+      const left = 54, right = 330, top = 12, bottom = 122;
+      const w = right - left, h = bottom - top;
+
+      let gridHtml = '';
+      for (let i = 0; i <= 4; i++) {
+        const y = top + (i / 4) * h;
+        const val = max - (i / 4) * range;
+        gridHtml += `
+          <line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+          <text x="${left - 6}" y="${y + 3}" fill="#a1a1aa" font-size="9" text-anchor="end">${Math.round(val).toLocaleString('en-IN')}</text>
+        `;
+      }
+
+      const toPoints = (arr) => arr.map((v, idx) => {
+        const x = left + (idx / (arr.length - 1)) * w;
+        const y = bottom - ((v - min) / range) * h;
+        return { x, y };
       });
+
+      const pts24 = toPoints(vals24);
+      const pts22 = toPoints(vals22);
+      const pathStr = (pts) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+      const area24 = `${pathStr(pts24)} L${pts24[pts24.length - 1].x},${bottom} L${pts24[0].x},${bottom} Z`;
+
+      const labelsHtml = data.map((d, idx) => {
+        const x = left + (idx / (data.length - 1)) * w;
+        return `<text x="${x}" y="${bottom + 18}" fill="#a1a1aa" font-size="8.5" text-anchor="end" transform="rotate(-28 ${x} ${bottom + 18})">${d.date}</text>`;
+      }).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="goldFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#d4af37" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#d4af37" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        <path d="${area24}" fill="url(#goldFill)" />
+        <path d="${pathStr(pts24)}" fill="none" stroke="#d4af37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${pathStr(pts22)}" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        ${pts24.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#09090b" stroke="#d4af37" stroke-width="2" />`).join('')}
+        ${pts22.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#09090b" stroke="#cbd5e1" stroke-width="1.8" />`).join('')}
+        ${labelsHtml}
+      `;
     }
 
-    function downloadAppIcon() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#0b0f17';
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = '#f5c451';
-      ctx.lineWidth = 22;
-      ctx.strokeRect(36, 36, 440, 440);
-      ctx.fillStyle = '#f5c451';
-      ctx.font = 'bold 120px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('J&K', 256, 235);
-      ctx.font = 'bold 64px sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText('GOLD 24K', 256, 330);
+    document.querySelectorAll('#taxToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#taxToggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        taxMode = btn.dataset.tax;
+        render();
+      });
+    });
 
-      const link = document.createElement('a');
-      link.download = 'icon-512.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }
+    document.querySelectorAll('#unitToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#unitToggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        unitGrams = parseFloat(btn.dataset.unit);
+        render();
+      });
+    });
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
-
-    loadRates(false);
+    fetch('./rates.json?t=' + Date.now())
+      .then(res => res.json())
+      .then(data => {
+        if (data.last_updated) {
+          document.getElementById('updatedText').textContent = 'Updated: ' + data.last_updated;
+        }
+        records = normalizeData(data);
+        render();
+      })
+      .catch(() => {
+        document.getElementById('updatedText').textContent = 'Unable to load rates.json';
+      });
   </script>
 </body>
-  </html>
-
+</html>
