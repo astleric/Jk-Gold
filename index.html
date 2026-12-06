@@ -1,406 +1,425 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f17" />
-  <title>J&K Gold Live — IBJA 24K & 22K Tracker</title>
-  <link rel="manifest" href="/manifest.json" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-border: #222d40;
-      --gold: #f5c451;
-      --gold-soft: rgba(245, 196, 81, 0.14);
-      --text: #f3f6fc;
-      --muted: #93a1b8;
-      --up: #22c55e;
-      --up-bg: rgba(34, 197, 94, 0.14);
-      --down: #ef4444;
-      --down-bg: rgba(239, 68, 68, 0.14);
-      --flat: #eab308;
-      --flat-bg: rgba(234, 179, 8, 0.14);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 540px; margin: 0 auto; padding-bottom: 40px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .brand h1 { font-size: 1.25rem; color: var(--gold); letter-spacing: 0.3px; }
-    .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .refresh-btn { background: var(--card); border: 1px solid var(--card-border); color: var(--gold); padding: 8px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-    .refresh-btn:active { transform: scale(0.97); }
-    .banner { background: var(--gold-soft); border: 1px solid rgba(245,196,81,0.3); color: var(--gold); padding: 8px 12px; border-radius: 10px; font-size: 0.78rem; margin-bottom: 12px; display: none; }
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .seg { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 3px; display: flex; }
-    .seg button { flex: 1; background: transparent; border: none; color: var(--muted); padding: 7px 4px; font-size: 0.78rem; font-weight: 600; border-radius: 7px; cursor: pointer; }
-    .seg button.active { background: var(--gold); color: #0b0f17; }
-    .margin-bar { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); }
-    .margin-bar input { width: 82px; background: #0b0f17; border: 1px solid var(--card-border); color: var(--text); padding: 5px 8px; border-radius: 6px; text-align: right; font-weight: 600; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; }
-    .karat { font-size: 0.78rem; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; }
-    .price { font-size: 1.38rem; font-weight: 800; margin: 6px 0; color: #fff; }
-    .jump-pill { display: inline-block; padding: 4px 8px; border-radius: 7px; font-size: 0.75rem; font-weight: 700; }
-    .up { background: var(--up-bg); color: var(--up); }
-    .down { background: var(--down-bg); color: var(--down); }
-    .flat { background: var(--flat-bg); color: var(--flat); }
-    .trend-row { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--card-border); font-size: 0.75rem; display: flex; justify-content: space-between; align-items: center; }
-    .section-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
-    .highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .mini-box { background: #0e1420; border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; }
-    .mini-box span { display: block; font-size: 0.72rem; color: var(--muted); }
-    .mini-box strong { display: block; font-size: 0.92rem; margin-top: 3px; }
-    .chart-wrap { position: relative; height: 200px; width: 100%; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th { text-align: left; color: var(--muted); font-weight: 600; padding-bottom: 8px; border-bottom: 1px solid var(--card-border); }
-    td { padding: 8px 0; border-bottom: 1px solid rgba(34,45,64,0.5); }
-    td:last-child, th:last-child { text-align: right; }
-    footer { margin-top: 18px; text-align: center; font-size: 0.75rem; color: var(--muted); }
-    .icon-btn { margin-top: 10px; background: transparent; border: 1px dashed var(--card-border); color: var(--muted); padding: 7px 12px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
+<link rel="manifest" href="/manifest.json">
+<title>J&amp;K Gold</title>
+<style>
+:root{
+  --bg:#0d0e11; --s1:#15171c; --s2:#1d2027; --line:rgba(255,255,255,.08);
+  --text:#f4f0e6; --muted:#9097a3; --gold:#dcb96e; --on-gold:#1b1608; --silver:#9db4cc;
+  --up:#62d4a0; --down:#f0806f;
+  --serif:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f5f2ea; --s1:#fffdf8; --s2:#efeadd; --line:rgba(30,24,10,.10);
+    --text:#1d1a14; --muted:#6a655a; --gold:#8f6b1c; --on-gold:#fffaf0; --silver:#4f6a89;
+    --up:#1b8a5a; --down:#c04c3b;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.45;
+  padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px));
+  max-width:520px;margin-inline:auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.muted{color:var(--muted)}
+.up{color:var(--up)} .down{color:var(--down)}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-family:var(--serif);font-weight:600;font-size:26px;letter-spacing:.2px}
+.top p{margin:2px 0 0;font-size:13.5px}
+.icon-btn{width:44px;height:44px;border-radius:50%;background:var(--s1);border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--text)}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn.spin svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.banner{margin:14px 0 0;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.4;
+  background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--text);
+  border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.banner.err{background:color-mix(in srgb,var(--down) 14%,transparent);
+  border-color:color-mix(in srgb,var(--down) 40%,transparent)}
+.banner[hidden]{display:none}
+
+/* controls */
+.controls{display:flex;gap:10px;margin:16px 0 0}
+.seg{display:flex;flex:1;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:3px}
+.seg button{flex:1;min-height:38px;padding:0 8px;border-radius:11px;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold)}
+
+.card{background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:14px}
+.lbl{font-size:13.5px;color:var(--muted)}
+
+/* hero */
+.big{font-family:var(--serif);font-weight:500;font-size:clamp(38px,12vw,52px);line-height:1.05;letter-spacing:-.5px;margin:6px 0 10px;
+  font-variant-numeric:lining-nums tabular-nums}
+.chg{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.chg:empty{display:none}
+.second{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.mid{font-family:var(--serif);font-size:26px;line-height:1.1;margin-top:4px;font-variant-numeric:lining-nums tabular-nums}
+.skel{color:transparent!important;border-radius:10px;
+  background:linear-gradient(90deg,var(--s2),color-mix(in srgb,var(--s2) 60%,var(--text) 10%),var(--s2));
+  background-size:200% 100%;animation:sh 1.3s linear infinite;width:fit-content}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* pricing */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.inp{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;width:140px}
+.inp:focus-within{border-color:var(--gold)}
+.inp span{color:var(--muted)}
+.inp input{width:100%;min-width:0;background:transparent;border:0;outline:0;text-align:right;padding:11px 0;font-size:17px;font-weight:600}
+.bk{margin:14px 0 0;padding:0}
+.bk div{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.bk dt{color:var(--muted)} .bk dd{margin:0;font-variant-numeric:tabular-nums}
+.bk div:last-child{font-weight:700}
+.bk div:last-child dt{color:var(--text)}
+
+/* trend */
+h2{margin:0;font-family:var(--serif);font-weight:600;font-size:19px}
+.badge{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--s2)}
+.readout{margin:14px 0 4px;min-height:48px}
+.readout b{display:block;font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.15;font-variant-numeric:lining-nums tabular-nums}
+.tabs{display:flex;justify-content:space-between;gap:8px;margin:8px 0 0}
+.pills{display:flex;gap:6px}
+.pills button{min-height:34px;padding:0 14px;border-radius:99px;font-size:13.5px;font-weight:600;color:var(--muted);border:1px solid var(--line)}
+.pills button[aria-pressed="true"]{color:var(--gold);border-color:var(--gold)}
+svg.chart{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:6px}
+svg.c24{--accent:var(--gold)} svg.c22{--accent:var(--silver)}
+.ln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.ar{fill:url(#fade)} .st{stop-color:var(--accent)}
+.gl{stroke:var(--line);stroke-width:1}
+.tx{fill:var(--muted);font-size:10.5px;font-family:var(--sans)}
+.dot{fill:var(--s1);stroke:var(--accent);stroke-width:2}
+.cur{fill:var(--accent);stroke:var(--s1);stroke-width:3}
+.guide{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.stats .v{font-weight:700;font-size:15px;margin-top:3px;font-variant-numeric:tabular-nums}
+.stats .v small{font-weight:500;color:var(--muted);font-size:12px}
+.note{margin:12px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+
+/* table */
+table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted);font-size:13px;text-align:right;padding:6px 0 6px 10px}
+td{padding:12px 0 12px 10px;border-top:1px solid var(--line);text-align:right;font-size:14.5px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{font-weight:600}
+
+.empty{padding:18px 0 6px;color:var(--muted);text-align:center}
+.btn{width:100%;min-height:50px;border-radius:16px;font-weight:700;font-size:15px;margin-top:14px;
+  border:1px solid var(--gold);color:var(--gold);background:transparent}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px;line-height:1.7}
+
+@media (max-width:359px){
+  .card{padding:16px}
+  td{font-size:13px;padding-left:6px} th{padding-left:6px}
+  .seg button{font-size:13px;padding:0 4px}
+}
+@media (prefers-reduced-motion:reduce){
+  .icon-btn.spin svg,.skel{animation:none}
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>J&K Gold Live</h1>
-      <p id="subDate">Loading IBJA rates...</p>
-    </div>
-    <button class="refresh-btn" onclick="loadRates(true)">↻ Refresh</button>
-  </header>
 
-  <div id="statusBanner" class="banner"></div>
-
-  <div class="controls">
-    <div class="seg" id="marketToggle">
-      <button class="active" data-mode="jk" onclick="setMode('jk')">J&K Retail</button>
-      <button data-mode="ibja" onclick="setMode('ibja')">IBJA Base</button>
-    </div>
-    <div class="seg" id="weightToggle">
-      <button class="active" data-unit="10" onclick="setUnit(10)">10 Grams</button>
-      <button data-unit="1" onclick="setUnit(1)">1 Gram</button>
-    </div>
+<header class="top">
+  <div>
+    <h1>J&amp;K Gold</h1>
+    <p class="muted" id="sub">Loading rates…</p>
   </div>
+  <button class="icon-btn" id="refresh" type="button" aria-label="Refresh rates">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+  </button>
+</header>
 
-  <div class="margin-bar" id="marginBar">
-    <span>Srinagar / Jammu Margin (₹/10g + 3% GST)</span>
-    <input type="number" id="jkMargin" value="1200" step="100" onchange="updateMargin()" />
+<div class="banner" id="banner" role="status" hidden></div>
+
+<div class="controls">
+  <div class="seg" id="modeSeg" role="group" aria-label="Rate type">
+    <button type="button" data-v="retail" aria-pressed="true">J&amp;K retail</button>
+    <button type="button" data-v="base" aria-pressed="false">IBJA base</button>
   </div>
+  <div class="seg" id="unitSeg" role="group" aria-label="Weight">
+    <button type="button" data-v="10" aria-pressed="true">10 g</button>
+    <button type="button" data-v="1" aria-pressed="false">1 g</button>
+  </div>
+</div>
 
-  <div class="grid-2">
-    <div class="card">
-      <div class="karat"><span>24K GOLD (999)</span><span id="session24">IBJA</span></div>
-      <div class="price" id="price24">₹--</div>
-      <div id="jump24" class="jump-pill flat">--</div>
-      <div class="trend-row">
-        <span style="color:var(--muted)">7D Trend</span>
-        <strong id="trend24">--</strong>
+<main>
+  <section class="card" aria-label="Today's rate">
+    <div class="lbl">24K gold (999) <span id="tag"></span></div>
+    <div class="big skel" id="p24">₹0,00,000</div>
+    <div class="chg" id="c24"></div>
+    <div class="second">
+      <div>
+        <div class="lbl">22K gold (916)</div>
+        <div class="mid skel" id="p22">₹0,00,000</div>
+      </div>
+      <div class="chg" id="c22"></div>
+    </div>
+  </section>
+
+  <section class="card" id="pricing" aria-label="Pricing">
+    <div class="row">
+      <label for="margin"><b>Shop margin</b><br><span class="lbl" id="marginHint">per 10 g, before GST</span></label>
+      <div class="inp"><span>₹</span><input id="margin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6"></div>
+    </div>
+    <dl class="bk" id="bk"></dl>
+  </section>
+
+  <section class="card" aria-label="Trend">
+    <div class="row"><h2>Trend</h2><span class="badge" id="badge">—</span></div>
+    <div class="readout" aria-live="polite">
+      <span class="lbl" id="rdDate">—</span>
+      <b id="rdVal">—</b>
+    </div>
+    <svg class="chart c24" id="chart" viewBox="0 0 340 200" tabindex="0" role="group" aria-label="Rate chart. Use left and right arrow keys to move between days."></svg>
+    <div class="tabs">
+      <div class="pills" id="serSeg" role="group" aria-label="Purity">
+        <button type="button" data-v="k24" aria-pressed="true">24K</button>
+        <button type="button" data-v="k22" aria-pressed="false">22K</button>
+      </div>
+      <div class="pills" id="rngSeg" role="group" aria-label="Range">
+        <button type="button" data-v="7" aria-pressed="true">7D</button>
+        <button type="button" data-v="30" aria-pressed="false">30D</button>
       </div>
     </div>
+    <div class="stats">
+      <div><div class="lbl">7-day change</div><div class="v" id="net">—</div></div>
+      <div><div class="lbl">Biggest move</div><div class="v" id="big">—</div></div>
+      <div><div class="lbl">Direction</div><div class="v" id="dir">—</div></div>
+    </div>
+    <p class="note" id="trendNote">Sideways means 24K moved less than 1% over the last 7 days. Touch the chart to see a day's rate.</p>
+  </section>
 
-    <div class="card">
-      <div class="karat"><span>22K GOLD (916)</span><span id="session22">IBJA</span></div>
-      <div class="price" id="price22">₹--</div>
-      <div id="jump22" class="jump-pill flat">--</div>
-      <div class="trend-row">
-        <span style="color:var(--muted)">7D Trend</span>
-        <strong id="trend22">--</strong>
-      </div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom: 12px;">
-    <div class="section-title">
-      <span>24K & 22K Trend Movement</span>
-      <span id="overallTrendBadge" class="jump-pill flat">Analyzing</span>
-    </div>
-    <div class="highlights">
-      <div class="mini-box">
-        <span>7-Day Net Change (24K)</span>
-        <strong id="net7d24">--</strong>
-      </div>
-      <div class="mini-box">
-        <span>Biggest Single Jump (7D)</span>
-        <strong id="maxJump7d">--</strong>
-      </div>
-    </div>
-    <div class="chart-wrap">
-      <canvas id="goldChart"></canvas>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="section-title"><span>Recent Daily Jumps</span><span style="font-size:0.74rem;color:var(--muted)">Per 10g</span></div>
+  <section class="card" aria-label="Daily rates">
+    <div class="row"><h2>Daily rates</h2><span class="lbl" id="unitLbl">Per 10 g</span></div>
     <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>24K Rate</th>
-          <th>22K Rate</th>
-          <th>24K Jump</th>
-        </tr>
-      </thead>
-      <tbody id="historyBody"></tbody>
+      <thead><tr><th scope="col">Date</th><th scope="col">24K</th><th scope="col">22K</th><th scope="col">Move</th></tr></thead>
+      <tbody id="rows"></tbody>
     </table>
-  </div>
+    <div class="empty" id="empty" hidden>No rates saved yet.</div>
+  </section>
+</main>
 
-  <footer>
-    <p id="sourceNote">Benchmark: India Bullion & Jewellers Association (IBJA)</p>
-    <button class="icon-btn" onclick="downloadAppIcon()">⬇ Download icon-512.png (For Android APK)</button>
-  </footer>
+<button class="btn" id="share" type="button">Share today's rate</button>
 
-  <script>
-    let rawData = null;
-    let mode = localStorage.getItem('jk_mode') || 'jk';
-    let unit = Number(localStorage.getItem('jk_unit') || '10');
-    let jkMargin = Number(localStorage.getItem('jk_margin') || '1200');
-    let chartInstance = null;
+<footer>
+  Source: IBJA (ibjarates.com)<br>
+  Indicative rates. Confirm with your jeweller before buying.<br>
+  <span id="updated"></span>
+</footer>
 
-    document.getElementById('jkMargin').value = jkMargin;
-    syncToggleUI();
+<script>
+"use strict";
+/* ================= CONFIG: the only block you may need to edit ================= */
+const CONFIG = {
+  // Tried in order until one returns JSON. Put your real api path first,
+  // e.g. api/ibja.js  ->  '/api/ibja'
+  API_CANDIDATES: ['/api/rates', '/api/gold', '/api/ibja', '/api'],
+  // true  = the API gives the raw IBJA rate; the app adds margin + GST for "J&K retail".
+  // false = the API already gives final J&K retail prices (margin and GST are not added again).
+  API_IS_BASE_RATE: true,
+  GST: 0.03,
+  DEFAULT_MARGIN: 1200,
+  FLAT_BAND_PERCENT: 1,          // "Sideways" = moved less than this over 7 days
+  REQUEST_TIMEOUT_MS: 12000,
+  HISTORY_KEY: 'jkgold_history_v3',
+  PREFS_KEY: 'jkgold_prefs_v3',
+  API_KEY: 'jkgold_api_v3',
+  MAX_DAYS_STORED: 120
+};
+/* ============================================================================== */
 
-    function syncToggleUI() {
-      document.querySelectorAll('#marketToggle button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-      document.querySelectorAll('#weightToggle button').forEach(b => b.classList.toggle('active', Number(b.dataset.unit) === unit));
-      document.getElementById('marginBar').style.display = mode === 'jk' ? 'flex' : 'none';
+const $ = s => document.querySelector(s);
+const state = { mode:'retail', unit:10, series:'k24', range:7, margin:CONFIG.DEFAULT_MARGIN,
+                history:[], offline:false, loading:false, sel:null };
+
+/* ---------- small helpers (no locale APIs, so they behave the same everywhere) ---------- */
+const pad = n => String(n).padStart(2,'0');
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function group(n){                         // Indian digit grouping: 1,29,683
+  const s = String(Math.round(Math.abs(n)));
+  if(s.length <= 3) return s;
+  return s.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + s.slice(-3);
+}
+const inr  = n => '₹' + group(n);
+const sgn  = n => (n > 0 ? '+' : n < 0 ? '−' : '') + inr(n);
+const dmy  = iso => iso.slice(8,10) + '/' + iso.slice(5,7) + '/' + iso.slice(0,4);
+const dMon = iso => parseInt(iso.slice(8,10),10) + ' ' + MONTHS[parseInt(iso.slice(5,7),10) - 1];
+const dMonY= iso => dMon(iso) + ' ' + iso.slice(0,4);
+
+function istNow(){                         // India time without Intl
+  const d = new Date(Date.now() + 330 * 60000);
+  return { iso: d.getUTCFullYear() + '-' + pad(d.getUTCMonth()+1) + '-' + pad(d.getUTCDate()), dow: d.getUTCDay() };
+}
+function toISO(v){
+  if(v == null) return null;
+  if(typeof v === 'number'){
+    if(v < 1e9) return null;
+    const d = new Date(v < 1e12 ? v * 1000 : v);
+    return isNaN(d) ? null : d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  const s = String(v).trim();
+  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+  if(m) return m[3] + '-' + pad(m[2]) + '-' + pad(m[1]);
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return m[1] + '-' + m[2] + '-' + m[3];
+  const d = new Date(s);
+  return isNaN(d) ? null : d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+}
+function toNum(v){
+  if(typeof v === 'number') return v;
+  if(typeof v !== 'string') return NaN;
+  return parseFloat(v.replace(/[^0-9.]/g,''));
+}
+const per10 = n => n < 50000 ? n * 10 : n;                 // API may send per-gram values
+const slotOf = s => /(^|[^a-z])pm([^a-z]|$)|evening|close/i.test(s) ? 2
+                  : /(^|[^a-z])am([^a-z]|$)|morning|open/i.test(s) ? 0 : 1;
+
+/* ---------- read whatever shape the API sends ---------- */
+function parseRow(o){
+  if(!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  let date = null, rowSlot = 1;
+  const v24 = {}, v22 = {};
+  for(const [key, val] of Object.entries(o)){
+    const k = key.toLowerCase();
+    if(/session|shift|slot/.test(k) && typeof val === 'string'){ rowSlot = slotOf(val); continue; }
+    if(/date|day|publish/.test(k) && !/update/.test(k)){ const d = toISO(val); if(d && !date) date = d; continue; }
+    if(/chg|change|diff|pct|percent|jump|margin|gst|silver|platinum|time/.test(k)) continue;
+    const n = toNum(val);
+    if(!(n > 1000)) continue;
+    const slot = slotOf(k);
+    if(/999|24/.test(k) && !/916|22/.test(k)){ if(v24[slot] === undefined) v24[slot] = per10(n); }
+    else if(/916|22/.test(k) && !/999|24/.test(k)){ if(v22[slot] === undefined) v22[slot] = per10(n); }
+  }
+  const pick = o2 => o2[2] !== undefined ? [o2[2],2] : o2[1] !== undefined ? [o2[1],rowSlot] : o2[0] !== undefined ? [o2[0],0] : null;
+  const a = pick(v24); if(!a) return null;
+  const b = pick(v22);
+  return { date, k24:a[0], k22: b ? b[0] : Math.round(a[0] * 0.916), sess:a[1] };
+}
+function collectRows(node, out, depth){
+  if(node == null || depth > 5) return;
+  if(Array.isArray(node)){ node.forEach(n => collectRows(n, out, depth+1)); return; }
+  if(typeof node === 'object'){
+    const r = parseRow(node); if(r) out.push(r);
+    Object.values(node).forEach(v => { if(v && typeof v === 'object') collectRows(v, out, depth+1); });
+  }
+}
+async function fetchWithTimeout(url){
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), CONFIG.REQUEST_TIMEOUT_MS);
+  try{ return await fetch(url, { cache:'no-store', signal:ctl.signal }); }
+  finally{ clearTimeout(t); }
+}
+async function fetchRows(){
+  let remembered = null;
+  try{ remembered = localStorage.getItem(CONFIG.API_KEY); }catch(e){}
+  const urls = [...new Set([remembered, ...CONFIG.API_CANDIDATES].filter(Boolean))];
+  let lastErr = new Error('No API responded');
+  for(const url of urls){
+    try{
+      const res = await fetchWithTimeout(url);
+      if(!res.ok) continue;
+      if(!(res.headers.get('content-type') || '').includes('json')) continue;
+      const json = await res.json();
+      const rows = []; collectRows(json, rows, 0);
+      const today = istNow().iso;
+      rows.forEach(r => { if(!r.date) r.date = today; });
+      if(rows.length){ try{ localStorage.setItem(CONFIG.API_KEY, url); }catch(e){} return rows; }
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr;
+}
+
+/* ---------- one row per date, kept on the phone ---------- */
+let store = {};
+function loadStore(){
+  try{ const s = JSON.parse(localStorage.getItem(CONFIG.HISTORY_KEY)); if(s && typeof s === 'object') store = s; }catch(e){}
+}
+function saveStore(){
+  try{
+    const keys = Object.keys(store).sort().slice(-CONFIG.MAX_DAYS_STORED);
+    const out = {}; keys.forEach(k => out[k] = store[k]);
+    store = out;
+    localStorage.setItem(CONFIG.HISTORY_KEY, JSON.stringify(out));
+  }catch(e){}
+}
+function mergeRows(rows){
+  rows.forEach(r => {
+    const prev = store[r.date];
+    if(!prev || r.sess >= prev.sess) store[r.date] = { k24:r.k24, k22:r.k22, sess:r.sess };
+  });
+  saveStore();
+  buildHistory();
+}
+function buildHistory(){
+  state.history = Object.keys(store).sort().map(d => ({ date:d, k24:store[d].k24, k22:store[d].k22 }));
+}
+
+/* ---------- price maths ---------- */
+function conv(base10){
+  let v = base10;
+  if(state.mode === 'retail' && CONFIG.API_IS_BASE_RATE) v = (base10 + state.margin) * (1 + CONFIG.GST);
+  if(state.unit === 1) v = v / 10;
+  return Math.round(v);
+}
+const view = () => state.history.map(h => ({ date:h.date, k24:conv(h.k24), k22:conv(h.k22) }));
+function direction(first, last){
+  const pct = (last - first) / first * 100;
+  return Math.abs(pct) < CONFIG.FLAT_BAND_PERCENT ? 'Sideways' : pct > 0 ? 'Rising' : 'Falling';
+}
+function moveHTML(d, base){
+  if(d === 0) return '<span class="muted">No change</span>';
+  const pc = Math.abs(d) / base * 100;
+  return (d > 0 ? '▲ ' : '▼ ') + inr(Math.abs(d)) + ' (' + pc.toFixed(2) + '%)';
+}
+
+/* ---------- render ---------- */
+function render(){
+  const v = view();
+  const has = v.length > 0;
+  $('#empty').hidden = has;
+  if(!has) return;
+
+  const last = v[v.length-1], prev = v.length > 1 ? v[v.length-2] : null;
+  const w7 = v.slice(-7);
+
+  $('#sub').textContent = 'Latest rate · ' + dMonY(last.date);
+  $('#unitLbl').textContent = state.unit === 10 ? 'Per 10 g' : 'Per 1 g';
+  $('#tag').textContent = state.mode === 'retail' && CONFIG.API_IS_BASE_RATE ? '· with GST' : state.mode === 'retail' ? '· retail' : '· IBJA';
+  $('#pricing').hidden = !(state.mode === 'retail' && CONFIG.API_IS_BASE_RATE);
+
+  [['24','k24'],['22','k22']].forEach(([n,k]) => {
+    const p = $('#p'+n); p.classList.remove('skel'); p.textContent = inr(last[k]);
+    const c = $('#c'+n);
+    if(prev){
+      const d = last[k] - prev[k];
+      c.className = 'chg ' + (d > 0 ? 'up' : d < 0 ? 'down' : '');
+      c.innerHTML = moveHTML(d, prev[k]);
+    }else{ c.className = 'chg'; c.textContent = ''; }
+  });
+
+  // stats
+  const dir = w7.length > 1 ? direction(w7[0].k24, w7[w7.length-1].k24) : '—';
+  $('#badge').textContent = dir; $('#dir').textContent = dir;
+  if(w7.length > 1){
+    const net = w7[w7.length-1].k24 - w7[0].k24;
+    const n = $('#net'); n.textContent = sgn(net); n.className = 'v ' + (net > 0 ? 'up' : net < 0 ? 'down' : '');
+    let big = 0, bigDate = null;
+    for(let i = 1; i < w7.length; i++){
+      const d = w7[i].k24 - w7[i-1].k24;
+      if(Math.abs(d) > Math.abs(big)){ big = d; bigDate = w7[i].date; }
     }
-
-    function setMode(m) {
-      mode = m;
-      localStorage.setItem('jk_mode', m);
-      syncToggleUI();
-      render();
-    }
-
-    function setUnit(u) {
-      unit = u;
-      localStorage.setItem('jk_unit', u);
-      syncToggleUI();
-      render();
-    }
-
-    function updateMargin() {
-      jkMargin = Number(document.getElementById('jkMargin').value) || 0;
-      localStorage.setItem('jk_margin', jkMargin);
-      render();
-    }
-
-    function calcPrice(base10g) {
-      let val = base10g;
-      if (mode === 'jk') {
-        val = Math.round(base10g * 1.03 + jkMargin);
-      }
-      return unit === 1 ? Math.round(val / 10) : Math.round(val);
-    }
-
-    function fmtINR(n) {
-      return '₹' + Math.round(n).toLocaleString('en-IN');
-    }
-
-    function formatJump(diff, prev) {
-      if (!prev) return { text: 'No prior day', cls: 'flat' };
-      const pct = ((diff / prev) * 100).toFixed(2);
-      if (diff > 0) return { text: `▲ +${fmtINR(diff)} (+${pct}%)`, cls: 'up' };
-      if (diff < 0) return { text: `▼ -${fmtINR(Math.abs(diff))} (${pct}%)`, cls: 'down' };
-      return { text: '▬ ₹0 (0.00%)', cls: 'flat' };
-    }
-
-    function analyzeTrend(series) {
-      if (series.length < 2) return { label: 'Stable', cls: 'flat', net: 0 };
-      const latest = series[series.length - 1];
-      const first = series[0];
-      const avg = series.reduce((a, b) => a + b, 0) / series.length;
-      const pctFromAvg = ((latest - avg) / avg) * 100;
-      const net = latest - first;
-      if (pctFromAvg >= 0.25) return { label: 'Increasing ↑', cls: 'up', net };
-      if (pctFromAvg <= -0.25) return { label: 'Decreasing ↓', cls: 'down', net };
-      return { label: 'Sideways →', cls: 'flat', net };
-    }
-
-    async function loadRates(force) {
-      try {
-        const url = force ? '/api/rates?t=' + Date.now() : '/api/rates';
-        const res = await fetch(url);
-        rawData = await res.json();
-        render();
-      } catch (e) {
-        document.getElementById('subDate').textContent = 'Offline — check internet connection';
-      }
-    }
-
-    function render() {
-      if (!rawData) return;
-      const hist = rawData.history || [];
-      const today = hist[hist.length - 1] || { k24: rawData.gold24k.latest, k22: rawData.gold22k.latest };
-      const prev = hist[hist.length - 2] || today;
-
-      const p24 = calcPrice(today.k24);
-      const p22 = calcPrice(today.k22);
-      const prev24 = calcPrice(prev.k24);
-      const prev22 = calcPrice(prev.k22);
-
-      document.getElementById('subDate').textContent = `${rawData.date} • ${rawData.session}`;
-      document.getElementById('session24').textContent = mode === 'jk' ? 'J&K + GST' : 'IBJA';
-      document.getElementById('session22').textContent = mode === 'jk' ? 'J&K + GST' : 'IBJA';
-      document.getElementById('price24').textContent = fmtINR(p24);
-      document.getElementById('price22').textContent = fmtINR(p22);
-
-      const j24 = formatJump(p24 - prev24, prev24);
-      const j24El = document.getElementById('jump24');
-      j24El.textContent = j24.text;
-      j24El.className = 'jump-pill ' + j24.cls;
-
-      const j22 = formatJump(p22 - prev22, prev22);
-      const j22El = document.getElementById('jump22');
-      j22El.textContent = j22.text;
-      j22El.className = 'jump-pill ' + j22.cls;
-
-      const recent7 = hist.slice(-7);
-      const t24 = analyzeTrend(recent7.map(d => calcPrice(d.k24)));
-      const t22 = analyzeTrend(recent7.map(d => calcPrice(d.k22)));
-
-      const tr24El = document.getElementById('trend24');
-      tr24El.textContent = t24.label;
-      tr24El.style.color = t24.cls === 'up' ? 'var(--up)' : t24.cls === 'down' ? 'var(--down)' : 'var(--flat)';
-
-      const tr22El = document.getElementById('trend22');
-      tr22El.textContent = t22.label;
-      tr22El.style.color = t22.cls === 'up' ? 'var(--up)' : t22.cls === 'down' ? 'var(--down)' : 'var(--flat)';
-
-      const ovEl = document.getElementById('overallTrendBadge');
-      ovEl.textContent = t24.label;
-      ovEl.className = 'jump-pill ' + t24.cls;
-
-      const netSign = t24.net >= 0 ? '+' : '-';
-      document.getElementById('net7d24').textContent = `${netSign}${fmtINR(Math.abs(t24.net))}`;
-      document.getElementById('net7d24').style.color = t24.net >= 0 ? 'var(--up)' : 'var(--down)';
-
-      // Biggest single-day jump in last 7 days
-      let maxJump = 0;
-      let maxJumpDate = '';
-      for (let i = 1; i < recent7.length; i++) {
-        const diff = calcPrice(recent7[i].k24) - calcPrice(recent7[i - 1].k24);
-        if (Math.abs(diff) > Math.abs(maxJump)) {
-          maxJump = diff;
-          maxJumpDate = recent7[i].date;
-        }
-      }
-      const mjSign = maxJump >= 0 ? '+' : '-';
-      document.getElementById('maxJump7d').textContent = maxJumpDate
-        ? `${mjSign}${fmtINR(Math.abs(maxJump))} (${maxJumpDate})`
-        : '--';
-
-      // Banner for weekends or fallback
-      const banner = document.getElementById('statusBanner');
-      if (rawData.isFallback) {
-        banner.style.display = 'block';
-        banner.textContent = 'Showing cached IBJA reference rates. Tap Refresh during market hours (Mon–Fri) for live updates.';
-      } else if (rawData.marketClosed) {
-        banner.style.display = 'block';
-        banner.textContent = 'IBJA bullion market is closed today (weekend). Showing last official closing rate.';
-      } else {
-        banner.style.display = 'none';
-      }
-
-      document.getElementById('sourceNote').textContent = rawData.source;
-
-      // Render History Table (newest first)
-      const tbody = document.getElementById('historyBody');
-      tbody.innerHTML = '';
-      for (let i = hist.length - 1; i >= 0; i--) {
-        const row = hist[i];
-        const prevRow = hist[i - 1];
-        const r24 = mode === 'jk' ? Math.round(row.k24 * 1.03 + jkMargin) : row.k24;
-        const r22 = mode === 'jk' ? Math.round(row.k22 * 1.03 + jkMargin) : row.k22;
-        const pR24 = prevRow ? (mode === 'jk' ? Math.round(prevRow.k24 * 1.03 + jkMargin) : prevRow.k24) : r24;
-        const diff = r24 - pR24;
-        const color = diff > 0 ? 'var(--up)' : diff < 0 ? 'var(--down)' : 'var(--muted)';
-        const jumpText = !prevRow ? '—' : diff > 0 ? `+₹${diff.toLocaleString('en-IN')}` : diff < 0 ? `-₹${Math.abs(diff).toLocaleString('en-IN')}` : '₹0';
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${row.date}</td>
-            <td><strong>${fmtINR(r24)}</strong></td>
-            <td>${fmtINR(r22)}</td>
-            <td style="color:${color};font-weight:700;">${jumpText}</td>
-          </tr>
-        `;
-      }
-
-      // Render Chart
-      const labels = hist.map(d => d.date);
-      const data24 = hist.map(d => calcPrice(d.k24));
-      const data22 = hist.map(d => calcPrice(d.k22));
-
-      if (chartInstance) chartInstance.destroy();
-      const ctx = document.getElementById('goldChart').getContext('2d');
-      chartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: '24K Gold',
-              data: data24,
-              borderColor: '#f5c451',
-              backgroundColor: 'rgba(245, 196, 81, 0.12)',
-              tension: 0.3,
-              fill: true,
-              pointRadius: 3
-            },
-            {
-              label: '22K Gold',
-              data: data22,
-              borderColor: '#38bdf8',
-              backgroundColor: 'transparent',
-              tension: 0.3,
-              pointRadius: 3
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: '#93a1b8', boxWidth: 12, font: { size: 11 } } }
-          },
-          scales: {
-            x: { ticks: { color: '#93a1b8', font: { size: 10 } }, grid: { display: false } },
-            y: { ticks: { color: '#93a1b8', font: { size: 10 } }, grid: { color: 'rgba(34,45,64,0.6)' } }
-          }
-        }
-      });
-    }
-
-    function downloadAppIcon() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#0b0f17';
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = '#f5c451';
-      ctx.lineWidth = 22;
-      ctx.strokeRect(36, 36, 440, 440);
-      ctx.fillStyle = '#f5c451';
-      ctx.font = 'bold 120px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('J&K', 256, 235);
-      ctx.font = 'bold 64px sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText('GOLD 24K', 256, 330);
-
-      const link = document.createElement('a');
-      link.download = 'icon-512.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
-
-    loadRates(false);
-  </script>
-</body>
-</html>
+    const b = $('#big');
+  
